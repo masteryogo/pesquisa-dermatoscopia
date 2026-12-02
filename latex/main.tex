@@ -1,0 +1,439 @@
+% !TEX program = pdflatex
+% !TEX encoding = UTF-8 Unicode
+\documentclass[10pt,a4paper]{article}
+
+% ==============================================================================
+% PACOTES BASE E TIPOGRAFIA (100% COMPATIVEIS COM PDFLATEX / LATEX WORKSHOP)
+% ==============================================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazilian]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+
+\usepackage[
+  a4paper,
+  top=2.1cm,
+  bottom=2.0cm,
+  left=2.1cm,
+  right=2.1cm,
+  headheight=22pt,
+  headsep=10pt
+]{geometry}
+
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage[most]{tcolorbox}
+\usepackage[font=small,labelfont=bf,labelsep=endash]{caption}
+\usepackage[authoryear,round]{natbib}
+\usepackage[
+  colorlinks=true,
+  linkcolor=navy,
+  citecolor=navy,
+  urlcolor=navy,
+  pdfauthor={Joao Pedro Matos, Helton Soares, Joao Guilherme Magalhaes, Izaque Alves, Melchisedek Lima, Thalys Henrique},
+  pdftitle={Classificacao de Lesoes Dermatoscopicas sob Desbalanceamento (DermaMNIST 64x64)}
+]{hyperref}
+
+% ==============================================================================
+% PALETA E ESTILOS VISUAIS
+% ==============================================================================
+\definecolor{navy}{HTML}{1B365D}
+\definecolor{steelblue}{HTML}{2C5282}
+\definecolor{slate}{HTML}{4A5568}
+\definecolor{softbg}{HTML}{F4F7FA}
+\definecolor{bordergray}{HTML}{CBD5E1}
+\definecolor{highlightbg}{HTML}{EBF3FB}
+
+\linespread{1.03}
+\setlength{\parskip}{2.8pt}
+\setlength{\parindent}{0pt}
+
+% Titulos de secao com filete elegante
+\titleformat{\section}
+  {\large\bfseries\color{navy}}
+  {\thesection.}{0.5em}{}
+  [\vspace{-0.4em}\color{navy}\rule{\linewidth}{0.6pt}]
+
+\titleformat{\subsection}
+  {\normalsize\bfseries\color{steelblue}}
+  {\thesubsection}{0.5em}{}
+
+\titlespacing*{\section}{0pt}{10pt}{4pt}
+\titlespacing*{\subsection}{0pt}{7pt}{3pt}
+
+% Listas compactas
+\setlist[itemize]{leftmargin=1.25em, itemsep=1.8pt, topsep=2pt, parsep=0pt}
+
+% Caixas de destaque (Pergunta de Pesquisa / Resposta)
+\newtcolorbox{calloutbox}[1]{
+  enhanced,
+  colback=softbg,
+  colframe=bordergray,
+  borderline west={3pt}{0pt}{navy},
+  boxrule=0.5pt,
+  arc=2pt,
+  left=9pt,
+  right=9pt,
+  top=5.5pt,
+  bottom=5.5pt,
+  before skip=6pt,
+  after skip=6pt,
+  title={\textbf{\color{navy}#1}},
+  coltitle=navy,
+  colbacktitle=softbg,
+  attach title to upper={\ }
+}
+
+% Cabecalho e rodape
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[R]{\footnotesize\itshape\color{slate} Classifica\c{c}\~ao Dermatosc\'opica sob Desbalanceamento (DermaMNIST 64$\times$64)}
+\fancyfoot[C]{\footnotesize\color{slate} P\'agina \thepage\ de \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{bordergray}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrulewidth}{0pt}
+
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyfoot[C]{\footnotesize\color{slate} P\'agina \thepage\ de \pageref{LastPage}}
+  \renewcommand{\headrulewidth}{0pt}
+}
+
+% Colunas auxiliares para tabularx
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+% ==============================================================================
+% INICIO DO DOCUMENTO
+% ==============================================================================
+\begin{document}
+\thispagestyle{plain}
+
+% --- Bloco de Titulo Academico ---
+\begin{center}
+  {\small\bfseries\color{slate} UNINOVAFAPI -- Ci\^encia da Computa\c{c}\~ao \quad$\bullet$\quad Introdu\c{c}\~ao \`a Intelig\^encia Artificial}\\[6pt]
+  {\Large\bfseries\color{navy} Classifica\c{c}\~ao de Les\~oes Dermatosc\'opicas em Baixa Resolu\c{c}\~ao sob Forte Desbalanceamento: Baselines Cl\'assicos versus ResNet-18 com Mitiga\c{c}\~ao de Desbalanceamento no DermaMNIST}\\[7pt]
+  {\small\color{slate}
+    \textbf{Integrantes:} Jo\~ao Pedro Matos, Helton Soares, Jo\~ao Guilherme Magalh\~aes,\\
+    Izaque Alves, Melchisedek Lima, Thalys Henrique\\[2pt]
+    \textbf{Professor:} J\'ulio Ribeiro \quad$|$\quad 2026
+  }
+\end{center}
+
+\vspace{4pt}
+
+% --- Resumo ---
+\begin{tcolorbox}[
+  colback=softbg,
+  colframe=navy,
+  boxrule=0pt,
+  toprule=1.2pt,
+  bottomrule=1.2pt,
+  arc=0pt,
+  left=10pt,
+  right=10pt,
+  top=7pt,
+  bottom=7pt
+]
+\small
+\textbf{\color{navy}Resumo:} A triagem automatizada de les\~oes pigmentadas de pele por dermatoscopia enfrenta forte desbalanceamento entre les\~oes benignas e neoplasias malignas, cen\'ario no qual a acur\'acia global pode mascarar falhas clinicamente graves. Este trabalho investiga, no benchmark p\'ublico DermaMNIST (64$\times$64 RGB, 10.015 imagens em 7 classes derivadas do HAM10000, raz\~ao de desbalanceamento de 58,7$\times$), em que medida uma rede convolucional leve pr\'e-treinada (\texttt{ResNet-18}) combinada com fun\c{c}\~ao de perda ponderada suavizada e \textit{data augmentation} fiel ao dom\'inio dermatosc\'opico supera baselines cl\'assicos de cor e textura (412 atributos com \texttt{LightGBM} balanceado) e a mesma \texttt{ResNet-18} sob Cross-Entropy padr\~ao. No conjunto de teste congelado ($n = 2.005$), a \texttt{ResNet18\_Weighted\_Aug} alcan\c{c}ou Balanced Accuracy de \textbf{0,6850} (IC~95\% $[0{,}6435;\, 0{,}7270]$) e Macro ROC-AUC de \textbf{0,9480}, superando a \texttt{ResNet18\_Standard} ($0{,}5933$; IC~95\% $[0{,}5470;\, 0{,}6360]$) e o \texttt{Classic\_LGBM\_Balanced} ($0{,}5155$; IC~95\% $[0{,}4772;\, 0{,}5515]$) sem sobreposi\c{c}\~ao dos intervalos de confian\c{c}a, al\'em de elevar a sensibilidade (Recall) para melanoma de 40,4\% para \textbf{75,8\%} e reduzir os falsos negativos cr\'iticos de melanoma classificados como nevo benigno de 105 para 13 casos ($-87{,}6\%$). O ganho de sensibilidade acompanha um \textit{trade-off} expl\'icito de precis\~ao em melanoma (0,5921 para 0,4005) e de Macro-F1 (0,6388 para 0,5899), analisado quantitativa e visualmente para orientar aplica\c{c}\~oes reais de triagem assistida.
+
+\vspace{3pt}
+\textbf{\color{navy}Palavras-chave:} \textit{Dermatoscopia; Melanoma; Vis\~ao Computacional; Desbalanceamento de Classes; DermaMNIST; ResNet-18.}
+\end{tcolorbox}
+
+% ==============================================================================
+% 1. CONTEXTO
+% ==============================================================================
+\section{Contexto}
+
+O rastreamento precoce de neoplasias cut\^aneas, em especial do melanoma e do carcinoma basocelular, ocorre tipicamente em dois n\'iveis assistenciais: na aten\c{c}\~ao prim\'aria \`a sa\'ude, onde cl\'inicos gerais realizam a triagem inicial de manchas e pintas suspeitas, e na aten\c{c}\~ao especializada, onde dermatologistas avaliam as les\~oes com aux\'ilio da dermatoscopia (microscopia de epiluminesc\^encia). A dermatoscopia atenua reflexos superficiais da epiderme e evidencia estruturas pigmentares, vasculares e padr\~oes morfol\'ogicos invis\'iveis a olho nu, constituindo o principal instrumento n\~ao invasivo antes da decis\~ao por bi\'opsia excisional.
+
+Na pr\'atica cl\'inica atual, o fluxo diagn\'ostico apoia-se na inspe\c{c}\~ao visual guiada por heur\'isticas consolidadas, como a regra ABCDE (Assimetria, Bordas irregulares, varia\c{c}\~ao de Cor, Di\^ametro e Evolu\c{c}\~ao) e escores dermatosc\'opicos, seguida de encaminhamento ao dermatologista e confirma\c{c}\~ao histopatol\'ogica (padr\~ao-ouro) nos casos suspeitos. Embora eficaz nas m\~aos de especialistas experientes, esse processo depende fortemente do treinamento individual, exibe variabilidade interobservador e sofre com a escassez geogr\'afica de dermatologistas fora de grandes centros urbanos. Em servi\c{c}os de teledermatologia, imagens capturadas por dermatosc\'opios port\'ateis ou adaptadores de smartphone chegam frequentemente compactadas e em alto volume, gerando demanda por sistemas computacionais de apoio \`a triagem capazes de priorizar les\~oes potencialmente malignas para revis\~ao especializada r\'apida.
+
+% ==============================================================================
+% 2. PROBLEMA E PERGUNTA DE PESQUISA
+% ==============================================================================
+\section{Problema e Pergunta de Pesquisa}
+
+Dois obst\'aculos centrais dificultam a ado\c{c}\~ao confi\'avel de modelos de Intelig\^encia Artificial na triagem dermatosc\'opica multiclasse. O primeiro \'e o severo desbalanceamento de classes inerente \`a epidemiologia cl\'inica: na pr\'atica e nas bases p\'ublicas representativas (como o HAM10000/DermaMNIST), nevos melanoc\'iticos benignos correspondem a cerca de dois ter\c{c}os das amostras ($\approx 67\%$), enquanto categorias malignas ou pr\'e-malignas (melanoma, $\approx 11{,}1\%$; carcinoma basocelular, $\approx 5{,}1\%$; e ceratose act\'inica, $\approx 3{,}3\%$) e les\~oes benignas incomuns (dermatofibroma, $\approx 1{,}1\%$; les\~oes vasculares, $\approx 1{,}4\%$) s\~ao minorit\'arias. Sob fun\c{c}\~oes de perda convencionais (Cross-Entropy uniforme), classificadores tendem a privilegiar a classe majorit\'aria para maximizar a acur\'acia global, produzindo taxas elevadas de falsos negativos em melanoma, que representa justamente o erro de maior custo cl\'inico.
+
+O segundo obst\'aculo \'e a tens\~ao entre desempenho diagn\'ostico e viabilidade computacional. Solu\c{c}\~oes vencedoras de competi\c{c}\~oes internacionais recorrem frequentemente a grandes \textit{ensembles} multi-resolu\c{c}\~ao em alta defini\c{c}\~ao, onerosos para operar sem GPUs dedicadas. Por outro lado, benchmarks leves em baixa resolu\c{c}\~ao (como o DermaMNIST) reportam tradicionalmente apenas acur\'acia global (ACC) e ROC-AUC, omitindo m\'etricas sens\'iveis a classes raras e n\~ao isolando o efeito de estrat\'egias de balanceamento frente a descritores cl\'assicos de cor e textura.
+
+\begin{calloutbox}{Pergunta de pesquisa:}
+\textit{Em imagens dermatosc\'opicas de baixa resolu\c{c}\~ao (64$\times$64) com forte desbalanceamento de classes, em que medida redes neurais convolucionais pr\'e-treinadas (\texttt{ResNet-18}) com mitiga\c{c}\~ao de desbalanceamento (perda ponderada suavizada e \textit{data augmentation} fiel ao dom\'inio) superam baselines cl\'assicos baseados em descritores de cor e textura, bem como a pr\'opria \texttt{ResNet-18} padr\~ao, na detec\c{c}\~ao de les\~oes minorit\'arias e clinicamente cr\'iticas (como melanoma), considerando sensibilidade, desempenho balanceado e custo de infer\^encia?}
+\end{calloutbox}
+
+% ==============================================================================
+% 3. JUSTIFICATIVA
+% ==============================================================================
+\section{Justificativa}
+
+A relev\^ancia epidemiol\'ogica e assistencial do problema \'e sustentada por levantamentos oficiais internacionais e nacionais:
+
+\begin{itemize}
+  \item \textbf{Cen\'ario global \citep{iarc2024globocan}:} estimativas oficiais da Ag\^encia Internacional de Pesquisa em C\^ancer (IARC/OMS, GLOBOCAN 2022) registram aproximadamente \textbf{331.722 novos casos} (taxa padronizada por idade de $\approx 3{,}1$ por 100 mil habitantes) e \textbf{58.667 \'obitos anuais} por melanoma cut\^aneo (CID-10~C43) no mundo, al\'em de mais de 1,2 milh\~ao de novos casos de c\^ancer de pele n\~ao melanoma. Embora menos incidente que os tumores n\~ao melanoma, o melanoma concentra parcela desproporcional da mortalidade cut\^anea, com raz\~ao mortalidade/incid\^encia mais elevada justamente em regi\~oes com menor acesso \`a triagem precoce.
+  \item \textbf{Cen\'ario brasileiro \citep{inca2026estimativa}:} a publica\c{c}\~ao oficial \textit{Estimativa 2026--2028} do Instituto Nacional de C\^ancer (INCA/Minist\'erio da Sa\'ude) projeta 781 mil novos casos anuais de c\^ancer no pa\'is, com o \textbf{c\^ancer de pele n\~ao melanoma} liderando isoladamente em ambos os sexos (\textbf{263.280 novos casos/ano}), acompanhado por cerca de \textbf{9.360 novos casos anuais de melanoma}. Esse volume inviabiliza a avalia\c{c}\~ao presencial imediata de todas as les\~oes suspeitas por dermatologistas.
+\end{itemize}
+
+Investigar pipelines leves em baixa resolu\c{c}\~ao (64$\times$64) capazes de executar infer\^encia em poucos milissegundos em CPU, auditando explicitamente onde os modelos falham nas classes malignas, contribui para o desenho respons\'avel de ferramentas de apoio \`a triagem em aten\c{c}\~ao prim\'aria e teledermatologia, evitando que m\'etricas globais otimistas ocultem riscos cl\'inicos.
+
+% ==============================================================================
+% 4. TRABALHOS RELACIONADOS E LACUNA
+% ==============================================================================
+\section{Trabalhos Relacionados e Lacuna de Pesquisa}
+
+A literatura de classifica\c{c}\~ao autom\'atica de les\~oes dermatosc\'opicas consolidou-se com o uso de CNNs pr\'e-treinadas e bancos p\'ublicos padronizados (ISIC/HAM10000). Cinco estudos de refer\^encia delimitam o estado da arte e a lacuna investigada (sintetizados na Tabela~\ref{tab:relacionados}):
+
+\begin{itemize}
+  \item \citet{esteva2017dermatologist} ajustaram uma CNN Inception-v3 em 129.450 imagens cl\'inicas e dermatosc\'opicas, alcan\c{c}ando desempenho equivalente ao de 21 dermatologistas certificados em duas tarefas bin\'arias cr\'iticas (AUC de 0,96 para carcinomas de queratin\'ocitos vs.\ queratoses seborreicas benignas e 0,94 para melanoma vs.\ nevos benignos). Contudo, a base era majoritariamente propriet\'aria e o protocolo concentrou-se em classifica\c{c}\~oes bin\'arias de alto custo computacional.
+  \item \citet{tschandl2018ham10000} disponibilizaram o conjunto p\'ublico \textbf{HAM10000} (10.015 imagens dermatosc\'opicas multic\^entricas em 7 categorias, com mais de 50\% confirmadas por histopatologia), padronizando o benchmark multiclasse do dom\'inio, por\'em preservando o forte desbalanceamento cl\'inico real ($\approx 67\%$ de nevos benignos).
+  \item \citet{tschandl2019comparison} conduziram um estudo diagn\'ostico internacional comparando 511 leitores humanos de 63 pa\'ises (incluindo 283 dermatologistas) contra 139 algoritmos do desafio ISIC 2018 (1.511 imagens de teste). Em lotes de 30 imagens, os 3 melhores algoritmos obtiveram m\'edia de 25,43 diagn\'osticos corretos contra 18,78 dos 27 especialistas com mais de 10 anos de experi\^encia. Todavia, os sistemas de topo dependeram de \textit{ensembles} pesados em alta resolu\c{c}\~ao.
+  \item \citet{gessert2020skin} venceram o ISIC 2019 combinando \textit{ensembles} multi-resolu\c{c}\~ao de EfficientNets, SENet e ResNeXt WSL com balanceamento de fun\c{c}\~ao de perda e fus\~ao de metadados cl\'inicos, atingindo Balanced Accuracy de 74,2\% em valida\c{c}\~ao cruzada 5-fold e 63,6\% (somente imagens) / 63,4\% (imagens + metadados) no teste oficial. Apesar do rigor com desbalanceamento, o custo computacional dos \textit{ensembles} dificulta implanta\c{c}\~ao leve.
+  \item \citet{yang2023medmnist} derivaram o benchmark compacto \textbf{DermaMNIST} a partir do HAM10000 (split oficial fixo 7.007 / 1.003 / 2.005), reportando para \texttt{ResNet-18} acur\'acia de 0,735 e AUC de 0,917 em 28$\times$28 (0,754 e 0,920 em 224$\times$224), \texttt{ResNet-50} (ACC 0,731--0,735; AUC 0,912--0,913) e ferramentas AutoML (\texttt{auto-sklearn} ACC 0,719; \texttt{AutoKeras} ACC 0,749; Google AutoML Vision ACC 0,768). Entretanto, o benchmark reporta apenas ACC e AUC globais.
+\end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{S\'intese comparativa dos trabalhos relacionados em classifica\c{c}\~ao dermatosc\'opica.}
+\label{tab:relacionados}
+\footnotesize
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\textwidth}{@{}L{2.3cm} L{2.3cm} L{2.6cm} L{1.6cm} Y Y@{}}
+\toprule
+\textbf{Estudo} & \textbf{Base / Escala} & \textbf{Abordagem} & \textbf{M\'etricas} & \textbf{Principais Achados} & \textbf{Limita\c{c}\~ao / Lacuna} \\
+\midrule
+\citet{esteva2017dermatologist} & 129.450 imgs (propriet\'aria) & Inception-v3 (\textit{transfer learning}) & ROC-AUC & AUC 0,96 (carcinomas) e 0,94 (melanoma); n\'ivel de especialistas & Dados n\~ao abertos; foco bin\'ario; alto custo \\
+\citet{tschandl2018ham10000} & HAM10000 (10.015 imgs, 7 classes) & Curadoria multic\^entrica + histopatologia & N/A (dataset) & Refer\^encia p\'ublica multiclasse em dermatoscopia & Desbalanceamento severo ($\approx 67\%$ nevos benignos) \\
+\citet{tschandl2019comparison} & 1.511 imgs (ISIC 2018 / HAM10000) & 139 algoritmos vs.\ 511 cl\'inicos (63 pa\'ises) & Acertos em lotes de 30 & Top 3 IA: 25,43/30 vs.\ 18,78/30 (especialistas $>10$ anos) & \textit{Ensembles} pesados; sem an\'alise em baixa resolu\c{c}\~ao \\
+\citet{gessert2020skin} & ISIC 2019 ($>25$ mil imgs + metadados) & \textit{Ensemble} multi-res.\ EfficientNets + loss bal. & Balanced Accuracy & 74,2\% (5-fold CV) e 63,6\% (teste oficial, 1\textordmasculine\ lugar) & Alta complexidade; dif\'icil uso em hardware leve \\
+\citet{yang2023medmnist} & DermaMNIST (10.015 imgs, split fixo) & ResNet-18/50 e AutoML compactos & ACC e ROC-AUC & ResNet-18: ACC 0,735--0,754; AUC 0,917--0,920 & Omite Balanced Acc, Macro-F1 e Recall maligno \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Lacuna explorada:} enquanto solu\c{c}\~oes de ponta utilizam \textit{ensembles} pesados em alta resolu\c{c}\~ao, o benchmark leve DermaMNIST \citep{yang2023medmnist} divulga somente acur\'acia e ROC-AUC globais, n\~ao evidenciando se redes compactas realmente detectam melanoma e les\~oes raras. Falta uma avalia\c{c}\~ao controlada na resolu\c{c}\~ao intermedi\'aria 64$\times$64 que (i)~estabele\c{c}a um baseline cl\'assico expl\'icito de cor e textura, (ii)~isole o efeito da perda ponderada e do \textit{augmentation} dermatosc\'opico numa mesma arquitetura \texttt{ResNet-18}, e (iii)~documente quantitativa e visualmente os \textit{trade-offs} entre sensibilidade maligna, precis\~ao e lat\^encia em CPU.
+
+% ==============================================================================
+% 5. METODOLOGIA
+% ==============================================================================
+\section{Metodologia}
+
+Implementou-se todo o protocolo no notebook \texttt{experimento\_dermamnist.ipynb} de forma reproduz\'ivel (Python 3.13.18, PyTorch 2.14.1, LightGBM 4.6.0, MedMNIST 3.0.2, semente global 42), com execu\c{c}\~ao integral em CPU para permitir compara\c{c}\~ao homog\^enea do tempo de infer\^encia sem GPU dedicada.
+
+\subsection{Base de Dados e Particionamento sem Vazamento}
+
+Utilizou-se o \textbf{DermaMNIST} na resolu\c{c}\~ao 64$\times$64 RGB (MedMNIST v3+, derivado do HAM10000). A op\c{c}\~ao por 64$\times$64 preserva substancialmente mais detalhe de cor, borda e textura que a vers\~ao 28$\times$28 original, mantendo custo de mem\'oria e infer\^encia muito inferior ao padr\~ao 224$\times$224. Para eliminar risco de \textit{data leakage}, seguiu-se estritamente o particionamento oficial: \textbf{7.007} imagens no treino (70,0\%), \textbf{1.003} na valida\c{c}\~ao (10,0\%) e \textbf{2.005} no teste (20,0\%). O conjunto de teste permaneceu congelado durante toda a modelagem; escolha de itera\c{c}\~ao no LightGBM e sele\c{c}\~ao de checkpoint (\textit{early stopping}) nas CNNs ocorreram exclusivamente na valida\c{c}\~ao. A raz\~ao de desbalanceamento no treino entre a maior classe (\texttt{nv}, 4.693 amostras) e a menor (\texttt{df}, 80 amostras) \'e de \textbf{58,66$\times$} (Tabela~\ref{tab:distribuicao} e Figura~\ref{fig:distribuicao}).
+
+\begin{table}[htbp]
+\centering
+\caption{Distribui\c{c}\~ao das 7 classes no DermaMNIST (64$\times$64) e pesos suavizados $w_c$ calculados exclusivamente no treino.}
+\label{tab:distribuicao}
+\footnotesize
+\setlength{\tabcolsep}{4.2pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}c l c r r r r r@{}}
+\toprule
+\textbf{C\'odigo} & \textbf{Categoria Diagn\'ostica} & \textbf{Grupo} & \textbf{Treino} & \textbf{Val.} & \textbf{Teste} & \textbf{Total (\%)} & \textbf{Peso $w_c$} \\
+\midrule
+\texttt{akiec} & Ceratose act\'inica / Ca.\ intraepitelial & Maligna/Pr\'e-m. & 228 & 33 & 66 & 327 (3,3\%) & 1,048 \\
+\texttt{bcc}   & Carcinoma basocelular & Maligna/Pr\'e-m. & 359 & 52 & 103 & 514 (5,1\%) & 0,746 \\
+\texttt{bkl}   & Les\~oes benignas tipo ceratose & Benigna & 769 & 110 & 220 & 1.099 (11,0\%) & 0,421 \\
+\texttt{df}    & Dermatofibroma & Benigna & 80 & 12 & 23 & 115 (1,1\%) & 2,299 \\
+\texttt{mel}   & Melanoma & Maligna/Pr\'e-m. & 779 & 111 & 223 & 1.113 (11,1\%) & 0,417 \\
+\texttt{nv}    & Nevo melanoc\'itico & Benigna & 4.693 & 671 & 1.341 & 6.705 (67,0\%) & 0,108 \\
+\texttt{vasc}  & Les\~oes vasculares & Benigna & 99 & 14 & 29 & 142 (1,4\%) & 1,960 \\
+\midrule
+\textbf{Total} & \textbf{7 categorias dermatosc\'opicas} & Todos & \textbf{7.007} & \textbf{1.003} & \textbf{2.005} & \textbf{10.015 (100\%)} & \textbf{M\'edia 1,000} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.78\linewidth]{figuras/fig1_distribuicao_classes.png}
+  \caption{Distribui\c{c}\~ao das 10.015 imagens do DermaMNIST entre as 7 categorias diagn\'osticas, destacando o predom\'inio de nevos melanoc\'iticos benignos (67,0\%) frente \`as classes malignas e minorit\'arias.}
+  \label{fig:distribuicao}
+\end{figure}
+
+\subsection{Preparo dos Dados e \texorpdfstring{\textit{Data Augmentation}}{Data Augmentation} Fiel ao Dom\'inio}
+
+O pr\'e-processamento seguiu duas trilhas independentes, livres de vazamento entre splits:
+
+\begin{itemize}
+  \item \textbf{Engenharia de atributos cl\'assica (412 features por imagem):} extra\'iram-se deterministicamente por imagem: (i)~m\'edia, desvio padr\~ao, percentis 10/90 e histogramas normalizados (8 bins) em cada canal dos espa\c{c}os RGB, HSV e CIE~Lab (capturando pigmenta\c{c}\~ao e eritema); (ii)~contraste entre a regi\~ao central da imagem (miolo 32$\times$32, onde a les\~ao concentra-se) e a borda externa (pele adjacente) em CIE~Lab; (iii)~\textit{Local Binary Patterns} (LBP uniforme, $P=8, R=1$); e (iv)~\textit{Histogram of Oriented Gradients} (HOG, 8 orienta\c{c}\~oes, c\'elulas 16$\times$16). A motiva\c{c}\~ao \'e traduzir explicitamente cor, contraste les\~ao-pele e textura dermatosc\'opica para um vetor tabular interpret\'avel.
+  \item \textbf{Normaliza\c{c}\~ao e \textit{augmentation} para CNNs:} as entradas da \texttt{ResNet-18} receberam normaliza\c{c}\~ao ImageNet padr\~ao. Somente no treino do Modelo~4 aplicou-se \textit{data augmentation} fisicamente compat\'ivel com a dermatoscopia: espelhamentos horizontais/verticais ($p=0{,}5$), rota\c{c}\~oes arbitr\'arias at\'e $180^\circ$, pequenas transla\c{c}\~oes (6\%) e varia\c{c}\~oes de escala (0,92--1,08), al\'em de ajuste fotom\'etrico moderado de brilho (0,10), contraste (0,10) e satura\c{c}\~ao (0,05), mantendo rigorosamente \textbf{\texttt{hue = 0,0}}. Preservar o matiz \'e essencial, pois a tonalidade crom\'atica (marrom, preto, azul-acinzentado, vermelho vivo) \'e crit\'erio diagn\'ostico central da regra ABCDE e alter\'a-la corromperia o r\'otulo.
+\end{itemize}
+
+\subsection{Modelos Comparados e Estrat\'egia de Treinamento}
+
+Quatro modelos em ordem crescente de complexidade foram treinados e avaliados sob protocolo id\^entico:
+
+\begin{itemize}
+  \item \textbf{Modelo 1 (\texttt{Dummy\_Majority}):} prediz sempre a classe majorit\'aria do treino (\texttt{nv}). Estabelece o piso emp\'irico e exp\~oe o vi\'es da acur\'acia global sob desbalanceamento.
+  \item \textbf{Modelo 2 (\texttt{Classic\_LGBM\_Balanced}):} \texttt{LightGBM} multiclasse sobre os 412 atributos cl\'assicos (taxa de aprendizado 0,05, 31 folhas, subamostragem 0,8 de linhas e colunas, at\'e 800 \'arvores com \textit{early stopping} de 50 rodadas na valida\c{c}\~ao, convergindo na itera\c{c}\~ao 126) e \texttt{class\_weight="balanced"}. Mensura quanto desempenho pode ser alcan\c{c}ado com baixo tempo de treino em CPU antes de adotar redes profundas.
+  \item \textbf{Modelo 3 (\texttt{ResNet18\_Standard}):} \texttt{ResNet-18} pr\'e-treinada na ImageNet (\textit{fine-tuning} completo), otimizada com \texttt{AdamW} ($\text{lr}=3\times 10^{-4}$, $\text{weight\_decay}=10^{-4}$), agendador \texttt{CosineAnnealingLR} ($T_{\max}=25$), \texttt{batch\_size} = 64, Cross-Entropy padr\~ao (sem pesos), sem \textit{augmentation} e \textit{early stopping} (paci\^encia = 6 \'epocas em \texttt{val\_loss}). Isola o ganho de representa\c{c}\~ao visual aprendida frente ao baseline cl\'assico.
+  \item \textbf{Modelo 4 (\texttt{ResNet18\_Weighted\_Aug}):} arquitetura, otimizador, hiperpar\^ametros e crit\'erio de parada rigorosamente id\^enticos ao Modelo~3, adicionando exclusivamente o \textit{data augmentation} dermatosc\'opico e a Cross-Entropy ponderada por pesos inversos suavizados calculados apenas sobre $y_{\text{train}}$:
+  \begin{equation}
+    \tilde{w}_c = \left(\frac{N}{n_c}\right)^{0{,}75}, \qquad w_c = \frac{\tilde{w}_c}{\frac{1}{K}\sum_{k=1}^{K}\tilde{w}_k}
+  \end{equation}
+  onde $N = 7.007$, $K = 7$ e $n_c$ \'e o suporte da classe $c$ no treino (valores finais na Tabela~\ref{tab:distribuicao}). O expoente $0{,}75$ (em vez do inverso puro $1{,}0$) amplifica fortemente classes raras sem induzir gradientes excessivamente ruidosos em categorias com apenas $\approx 80$ amostras.
+\end{itemize}
+
+\subsection{M\'etricas de Avalia\c{c}\~ao}
+
+Cada m\'etrica atende a uma exig\^encia espec\'ifica do dom\'inio: (i)~\textbf{Balanced Accuracy} (m\'edia aritm\'etica do recall nas 7 classes) e \textbf{Macro-F1} como m\'etricas prim\'arias sob desbalanceamento, acompanhadas de intervalos de confian\c{c}a de 95\% via \textit{bootstrap} (1.000 reamostragens do teste); (ii)~\textbf{Recall de Melanoma} e \textbf{Recall M\'edio Maligno} (\texttt{akiec}, \texttt{bcc}, \texttt{mel}) para quantificar a prote\c{c}\~ao contra falsos negativos oncol\'ogicos; (iii)~\textbf{Macro ROC-AUC (OvR)} para avaliar ordena\c{c}\~ao probabil\'istica independente de limiar; (iv)~\textbf{Accuracy} apenas para contraste com a literatura; e (v)~\textbf{tempo de treino} e \textbf{lat\^encia m\'edia de infer\^encia em CPU} (ms/imagem, ponta a ponta incluindo extra\c{c}\~ao de features no modelo cl\'assico) para aferir viabilidade operacional.
+
+% ==============================================================================
+% 6. RESULTADOS E ANALISE DE ERROS
+% ==============================================================================
+\section{Resultados e An\'alise de Erros}
+
+\subsection{Desempenho Comparativo e Din\^amica de Treinamento}
+
+A Tabela~\ref{tab:resultados} e a Figura~\ref{fig:comparacao} consolidam o desempenho dos quatro modelos no conjunto de teste congelado ($n = 2.005$), comprovando empiricamente tr\^es achados centrais:
+
+\begin{table}[htbp]
+\centering
+\caption{Compara\c{c}\~ao consolidada dos 4 modelos no conjunto de teste congelado ($n = 2.005$, execu\c{c}\~ao em CPU).}
+\label{tab:resultados}
+\resizebox{\textwidth}{!}{%
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}l r c r r r r r r@{}}
+\toprule
+\textbf{Modelo} & \textbf{Acc} & \textbf{Balanced Acc (IC 95\%)} & \textbf{Macro-F1} & \textbf{Macro AUC} & \textbf{Rec.\ Mel} & \textbf{Rec.\ Malig.} & \textbf{Treino (s)} & \textbf{Infer (ms)} \\
+\midrule
+\texttt{Dummy\_Majority} & 0,6688 & 0,1429 [0,143; 0,143] & 0,1145 & 0,5000 & 0,0000 & 0,0000 & 0,0 & 0,00 \\
+\texttt{Classic\_LGBM\_Bal.} & 0,7621 & 0,5155 [0,477; 0,552] & 0,5200 & 0,9327 & 0,5561 & 0,5292 & 91,1 & 7,10 \\
+\texttt{ResNet18\_Standard} & \textbf{0,8125} & 0,5933 [0,547; 0,636] & \textbf{0,6388} & 0,9414 & 0,4036 & 0,5144 & 1.069,7 & \textbf{5,86} \\
+\texttt{ResNet18\_Weighted\_Aug} & 0,7327 & \textbf{0,6850 [0,644; 0,727]} & 0,5899 & \textbf{0,9480} & \textbf{0,7578} & \textbf{0,6353} & 2.025,4 & 6,06 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{A ilus\~ao da acur\'acia bruta:} o \texttt{Dummy\_Majority} obt\'em 66,88\% de acur\'acia prevendo apenas \texttt{nv}, com Balanced Accuracy de 14,29\% e 0\% de detec\c{c}\~ao de melanoma. Mais revelador \'e o contraste entre as duas CNNs: a \texttt{ResNet18\_Standard} atinge a maior acur\'acia global (81,25\%, acima dos 73,5\%--75,4\% relatados por \citet{yang2023medmnist}) e o maior Macro-F1 (0,6388; IC~95\% $[0{,}5903;\, 0{,}6792]$), mas detecta apenas \textbf{40,36\% dos melanomas} (90 de 223), ficando abaixo at\'e do baseline cl\'assico LightGBM (55,61\% de Recall em melanoma).
+  \item \textbf{Ganho consistente com mitiga\c{c}\~ao de desbalanceamento:} a \texttt{ResNet18\_Weighted\_Aug} eleva a Balanced Accuracy para \textbf{0,6850} (IC~95\% $[0{,}6435;\, 0{,}7270]$), ganho de \textbf{+9,17 p.p.} sobre a \texttt{ResNet18\_Standard} e \textbf{+16,95 p.p.} sobre o \texttt{Classic\_LGBM\_Balanced}, com intervalos de confian\c{c}a de 95\% totalmente disjuntos. Registra ainda o maior Macro ROC-AUC (\textbf{0,9480}), o maior Recall m\'edio maligno (\textbf{0,6353}) e um salto de \textbf{+35,42 p.p.} no Recall de Melanoma (de 40,36\% para \textbf{75,78\%}, com F1 do melanoma subindo de 0,4800 para 0,5240).
+  \item \textbf{Custo computacional e converg\^encia (Figura~\ref{fig:curvas}):} o baseline cl\'assico treinou em apenas 91,1~s na CPU (11,7$\times$ mais r\'apido que a CNN padr\~ao e 22,2$\times$ mais r\'apido que a ponderada), mas sua extra\c{c}\~ao sequencial de 412 descritores resultou em infer\^encia ligeiramente mais lenta (7,10~ms/img) que o \textit{forward} em lote da \texttt{ResNet-18} na CPU (5,86--6,06~ms/img, $\approx 165$~img/s). Nas curvas de aprendizado (Figura~\ref{fig:curvas}), a \texttt{ResNet18\_Standard} sem \textit{augmentation} entra em \textit{overfitting} severo logo ap\'os a \'epoca~2 (\texttt{train\_loss} cai para 0,0512 enquanto \texttt{val\_loss} sobe de 0,5415 para 0,7958 at\'e parar na \'epoca~8), ao passo que a \texttt{ResNet18\_Weighted\_Aug} regulariza o treino por 15~\'epocas (melhor \texttt{val\_loss} = 0,7719 na \'epoca~9; pico de \texttt{val\_bacc} = 0,7289 na \'epoca~10).
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.80\linewidth]{figuras/fig4_comparacao_modelos_clean.png}
+  \caption{Desempenho comparativo dos quatro modelos no conjunto de teste congelado ($n = 2.005$), com barras de erro de IC~95\% (\textit{bootstrap} 1.000$\times$) para Balanced Accuracy.}
+  \label{fig:comparacao}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.84\linewidth]{figuras/fig3_curvas_treino.png}
+  \caption{Evolu\c{c}\~ao da Cross-Entropy Loss (esquerda) e da Balanced Accuracy em valida\c{c}\~ao (direita) das duas CNNs, evidenciando o \textit{overfitting} precoce sem \textit{augmentation} frente \`a regulariza\c{c}\~ao na \texttt{ResNet18\_Weighted\_Aug}.}
+  \label{fig:curvas}
+\end{figure}
+
+\subsection{Desempenho por Classe e \texorpdfstring{\textit{Trade-off} Sensibilidade $\times$ Precis\~ao}{Trade-off Sensibilidade x Precisao}}
+
+A Tabela~\ref{tab:porclasse} e a Figura~\ref{fig:porclasse} detalham o desempenho em cada uma das sete categorias. O modelo cl\'assico LightGBM, mesmo com pesos balanceados, colapsa completamente na classe mais escassa (\texttt{df}: 0/23 acertos, Recall = 0,0000), enquanto a \texttt{ResNet18\_Standard} atinge apenas 0,3478 em \texttt{df} e 0,4036 em \texttt{mel}. Com a perda ponderada e \textit{augmentation}, a \texttt{ResNet18\_Weighted\_Aug} eleva a sensibilidade em cinco das sete categorias, saltando para 0,7391 em \texttt{df}, 0,8621 em \texttt{vasc}, 0,7087 em \texttt{bcc} e 0,7578 em \texttt{mel}.
+
+Em contrapartida, ocorre redu\c{c}\~ao esperada na acur\'acia global (0,8125 para 0,7327) e no Macro-F1 (0,6388 para 0,5899), explicada pela queda de precis\~ao nas classes minorit\'arias (precis\~ao de \texttt{mel} cai de 0,5921 para 0,4005; \texttt{df} de 0,8000 para 0,3617). Simultaneamente, a precis\~ao da predi\c{c}\~ao de \texttt{nv} (benigno) sobe de 0,8697 para \textbf{0,9649}, comportamento desej\'avel em triagem cl\'inica: quando o modelo classifica uma les\~ao como nevo benigno, h\'a 96,5\% de valor preditivo positivo, reduzindo o risco de liberar um paciente com melanoma sem avalia\c{c}\~ao especializada.
+
+\begin{table}[htbp]
+\centering
+\caption{M\'etricas por categoria diagn\'ostica no conjunto de teste congelado ($n = 2.005$; * indica categoria maligna/pr\'e-maligna).}
+\label{tab:porclasse}
+\resizebox{\textwidth}{!}{%
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}c r c c c@{}}
+\toprule
+\textbf{Classe} & \textbf{Suporte} & \textbf{Cl\'assico LGBM (Rec / F1)} & \textbf{ResNet-18 Padr\~ao (Prec / Rec / F1)} & \textbf{ResNet-18 Ponderada+Aug (Prec / Rec / F1)} \\
+\midrule
+\texttt{akiec}* & 66    & 0,439 / 0,460 & 0,596 / 0,470 / 0,525 & 0,414 / 0,439 / 0,427 \\
+\texttt{bcc}*   & 103   & 0,592 / 0,542 & 0,657 / 0,670 / 0,664 & 0,507 / 0,709 / 0,591 \\
+\texttt{bkl}    & 220   & 0,559 / 0,542 & 0,685 / 0,582 / 0,629 & 0,566 / 0,509 / 0,536 \\
+\texttt{df}     & 23    & 0,000 / 0,000 & 0,800 / 0,348 / 0,485 & 0,362 / 0,739 / 0,486 \\
+\texttt{mel}*   & 223   & 0,556 / 0,516 & 0,592 / 0,404 / 0,480 & 0,401 / \textbf{0,758} / \textbf{0,524} \\
+\texttt{nv}     & 1.341 & 0,876 / 0,886 & 0,870 / 0,956 / 0,911 & \textbf{0,965} / 0,779 / 0,862 \\
+\texttt{vasc}   & 29    & 0,586 / 0,694 & 0,840 / 0,724 / 0,778 & 0,595 / \textbf{0,862} / 0,704 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.78\linewidth]{figuras/fig6_metricas_por_classe_clean.png}
+  \caption{Sensibilidade (Recall) por categoria diagn\'ostica no conjunto de teste entre o baseline cl\'assico e as duas varia\c{c}\~oes da \texttt{ResNet-18} (* indica categoria maligna ou pr\'e-maligna).}
+  \label{fig:porclasse}
+\end{figure}
+
+\subsection{An\'alise Quantitativa e Visual dos Erros (Onde e Por Que o Modelo Erra)}
+
+As matrizes de confus\~ao normalizadas (Figura~\ref{fig:confusao}) mostram exatamente onde ocorrem as falhas. Na \texttt{ResNet18\_\allowbreak Standard}, o erro dominante e clinicamente mais perigoso \'e a absor\c{c}\~ao de melanomas pela classe majorit\'aria: \textbf{105 dos 223 melanomas (47,1\%)} foram classificados como nevo benigno (\texttt{nv}), e outros 17 (7,6\%) como \texttt{bkl}. No baseline cl\'assico, 61 melanomas (27,4\%) foram previstos como \texttt{nv} e todos os 23 casos de \texttt{df} dispersaram-se entre \texttt{bcc} (10), \texttt{nv} (6) e \texttt{bkl} (5). Na \texttt{ResNet18\_\allowbreak Weighted\_Aug}, os falsos negativos \texttt{mel} $\rightarrow$ \texttt{nv} caem de 105 para apenas \textbf{13 casos} (5,8\% dos melanomas, uma redu\c{c}\~ao de 87,6\%), deslocando a maior parte dos erros para falsos positivos conservadores sobre les\~oes benignas: \texttt{nv} $\rightarrow$ \texttt{mel} (183 casos; 13,65\% de \texttt{nv}) e \texttt{bkl} $\rightarrow$ \texttt{mel} (54 casos; 24,55\% de \texttt{bkl}). Outro padr\~ao persistente em todos os modelos \'e a confus\~ao \texttt{akiec} $\rightarrow$ \texttt{bcc} (20 de 66 casos, ou 30,3\% de \texttt{akiec} na \texttt{ResNet18\_Weighted\_Aug}), refletindo a semelhan\c{c}a morfol\'ogica entre les\~oes n\~ao melanoc\'iticas rosadas e descamativas.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.90\linewidth]{figuras/fig5_matrizes_confusao.png}
+  \caption{Matrizes de confus\~ao normalizadas por linha (Recall por classe) no conjunto de teste: Cl\'assico LGBM (esquerda), ResNet-18 Padr\~ao (centro) e ResNet-18 Ponderada + Augmentation (direita).}
+  \label{fig:confusao}
+\end{figure}
+
+Para diagnosticar por que a \texttt{ResNet18\_Weighted\_Aug} ainda comete erros de alta confian\c{c}a, a Figura~\ref{fig:erros} inspeciona os 5 falsos negativos de melanoma mais confiantes (Linha~1) e os 5 erros mais confiantes em outras categorias cr\'iticas/minorit\'arias (Linha~2). Quatro causas concretas emergem diretamente das imagens:
+
+\begin{itemize}
+  \item \textbf{Mimetismo crom\'atico (hemorragia/eritema vs.\ les\~ao vascular):} no falso negativo de melanoma de maior confian\c{c}a (\'indice 674, \texttt{mel} $\rightarrow$ \texttt{vasc}, $p=0{,}98$), a les\~ao exibe uma \'area intensamente vermelho-viva adjacente a pigmenta\c{c}\~ao enegrecida, imitando visualmente um angioma ou hemorragia (\texttt{vasc}) e induzindo a rede pela assinatura crom\'atica saturada.
+  \item \textbf{Perda de microestrutura fina em 64$\times$64:} nos melanomas dos \'indices 1585 e 1279 (\texttt{mel} $\rightarrow$ \texttt{nv}, $p=0{,}94$ e $0{,}91$), a subamostragem para 64$\times$64 suaviza redes pigmentares at\'ipicas e irregularidades sutis de borda, tornando les\~oes compactas visualmente pr\'oximas a nevos homog\^eneos. Fen\^omeno semelhante ocorre nos \'indices 550 e 234 (\texttt{mel} $\rightarrow$ \texttt{bkl}, $p=0{,}94$ e $0{,}88$), onde les\~oes acastanhadas de baixo contraste perdem textura diagn\'ostica.
+  \item \textbf{Artefatos de captura (pelos e baixo contraste):} v\'arios erros de alta confian\c{c}a apresentam fios de pelo cruzando a les\~ao (\'indices 234 e 1629) ou contraste muito baixo entre les\~ao eritematosa e pele adjacente (\'indice 895, \texttt{df} $\rightarrow$ \texttt{nv}, $p=0{,}95$; \'indice 408, \texttt{akiec} $\rightarrow$ \texttt{bcc}, $p=0{,}93$), confirmando que a qualidade da captura limita o teto de desempenho.
+  \item \textbf{Sobreposi\c{c}\~ao morfol\'ogica intr\'inseca:} o carcinoma basocelular pigmentado do \'indice 1934 (\texttt{bcc} $\rightarrow$ \texttt{mel}, $p=0{,}97$) exibe pigmenta\c{c}\~ao escura e contorno assim\'etrico t\'ipicos de melanoma, uma confus\~ao cl\'assica mesmo na dermatoscopia humana e clinicamente segura em triagem (ambas exigem bi\'opsia). J\'a o \'indice 1821 (\texttt{bkl} $\rightarrow$ \texttt{mel}, $p=0{,}95$) ilustra uma ceratose benigna irregular e policrom\'atica que mimetiza melanoma e explica o segundo maior par de confus\~ao da matriz.
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.78\linewidth]{figuras/fig7_analise_erros_visuais.png}
+  \caption{An\'alise visual dos erros de maior confian\c{c}a da \texttt{ResNet18\_Weighted\_Aug} no conjunto de teste (Linha~1: falsos negativos de melanoma; Linha~2: erros cr\'iticos em \texttt{bkl}, \texttt{bcc}, \texttt{df} e \texttt{akiec}).}
+  \label{fig:erros}
+\end{figure}
+
+% ==============================================================================
+% 7. CONCLUSAO
+% ==============================================================================
+\clearpage
+\section{Conclus\~ao}
+
+\begin{calloutbox}{Resposta \`a pergunta de pesquisa:}
+Em imagens dermatosc\'opicas 64$\times$64 com desbalanceamento de 58,7$\times$, a \texttt{ResNet-18} pr\'e-treinada com perda ponderada suavizada e \textit{data augmentation} fiel ao dom\'inio supera consistentemente tanto o baseline cl\'assico de cor/textura (\texttt{LightGBM} balanceado) quanto a \texttt{ResNet-18} padr\~ao nas m\'etricas adequadas \`a triagem: alcan\c{c}a \textbf{Balanced Accuracy de 0,6850} (+16,95~p.p.\ sobre o cl\'assico e +9,17~p.p.\ sobre a CNN padr\~ao, com ICs~95\% disjuntos), \textbf{Macro ROC-AUC de 0,9480} e \textbf{Recall de Melanoma de 75,78\%} (+35,42~p.p.\ sobre a CNN padr\~ao), mantendo lat\^encia de infer\^encia de $\approx 6{,}06$~ms/imagem em CPU. Contudo, esse ganho de sensibilidade imp\~oe queda de precis\~ao nas classes minorit\'arias (precis\~ao de melanoma cai de 59,2\% para 40,1\%) e de Macro-F1 (0,6388 para 0,5899), mostrando que a escolha entre os regimes deve ser orientada pelo custo cl\'inico do caso de uso, o que favorece a CNN ponderada em triagem assistida de alta sensibilidade.
+\end{calloutbox}
+
+\subsection{Limita\c{c}\~oes}
+
+\begin{itemize}
+  \item \textbf{Resolu\c{c}\~ao fixa (64$\times$64):} embora eficiente em CPU, a subamostragem descarta microestruturas dermatosc\'opicas finas (rede pigmentar at\'ipica, gl\'obulos perif\'ericos e vasos puntiformes), conforme evidenciado na an\'alise visual de erros.
+  \item \textbf{Aus\^encia de metadados cl\'inicos e estratifica\c{c}\~ao por fototipo:} o DermaMNIST n\~ao inclui idade, sexo, localiza\c{c}\~ao anat\^omica nem escala de Fitzpatrick (tom de pele). Como o HAM10000 prov\'em majoritariamente de popula\c{c}\~oes de fototipos claros (\'Austria e Austr\'alia), os resultados n\~ao garantem generaliza\c{c}\~ao equitativa em peles mais pigmentadas sem auditoria estratificada.
+  \item \textbf{Vari\^ancia experimental e valida\c{c}\~ao externa:} os modelos foram treinados com uma \'unica semente (\texttt{seed=42}) e avaliados no split interno do HAM10000; troca de dermatosc\'opio ou institui\c{c}\~ao tende a reduzir o desempenho fora da distribui\c{c}\~ao de origem.
+  \item \textbf{Calibra\c{c}\~ao e mecanismo de recusa:} a inspe\c{c}\~ao visual revelou erros com probabilidade prevista $>0{,}90$, indicando sobreconfian\c{c}a t\'ipica de CNNs n\~ao calibradas. Ademais, o prot\'otipo classifica qualquer entrada sem recusar imagens borradas ou oclu\'idas por pelos, destinando-se estritamente \`a pesquisa acad\^emica e nunca ao diagn\'ostico aut\^onomo.
+\end{itemize}
+
+\subsection{Trabalhos Futuros}
+
+\begin{itemize}
+  \item \textbf{Calibra\c{c}\~ao e ajuste de limiares por custo cl\'inico:} aplicar \textit{temperature scaling} na valida\c{c}\~ao e otimizar limiares espec\'ificos para categorias malignas, buscando reter alta sensibilidade ao melanoma com menos falsos positivos sobre \texttt{nv} e \texttt{bkl}.
+  \item \textbf{Abla\c{c}\~ao controlada de resolu\c{c}\~ao, perda e m\'ultiplas sementes:} comparar 64$\times$64, 128$\times$128 e 224$\times$224, testar \textit{Focal Loss} e \textit{Class-Balanced Loss} em pelo menos 3 sementes aleat\'orias e reportar m\'edia $\pm$ desvio padr\~ao.
+  \item \textbf{Pr\'e-processamento dermatosc\'opico e valida\c{c}\~ao externa equitativa:} incorporar remo\c{c}\~ao autom\'atica de pelos/vinhetas, fus\~ao com metadados cl\'inicos e valida\c{c}\~ao em coortes externas anotadas com escala de Fitzpatrick, acompanhada de um m\'odulo expl\'icito de controle de qualidade e taxa de recusa.
+\end{itemize}
+
+% ==============================================================================
+% 8. REFERENCIAS
+% ==============================================================================
+\clearpage
+\bibliographystyle{plainnat}
+\bibliography{referencias}
+
+\end{document}

@@ -1,0 +1,37 @@
+# Python / Jupyter
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Saidas temporarias de execucao do notebook
+outputs_dermamnist/
+*.zip
+*.npz
+*.pt
+*.pth
+
+# Arquivos auxiliares de compilacao LaTeX (mantem main.pdf)
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+*.lof
+*.lot
+*.nav
+*.snm
+
+# Configuracoes locais de editor (contem caminhos absolutos da maquina)
+.vscode/
+.idea/
+
+# Sistema operacional
+.DS_Store
+Thumbs.db

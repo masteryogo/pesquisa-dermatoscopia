@@ -1,0 +1,36 @@
+cff-version: 1.2.0
+message: "Se este código ou relatório for útil em sua pesquisa, cite utilizando os metadados abaixo."
+type: software
+title: "Classificação de Lesões Dermatoscópicas em Baixa Resolução sob Forte Desbalanceamento: Baselines Clássicos versus ResNet-18 no DermaMNIST"
+version: "1.0.0"
+date-released: "2026-12-02"
+license: MIT
+repository-code: "https://github.com/masteryogo/pesquisa-ia-dermatoscopia"
+authors:
+  - given-names: "João Pedro"
+    family-names: "Matos"
+    affiliation: "UNINOVAFAPI, Ciência da Computação"
+  - given-names: "Helton"
+    family-names: "Soares"
+    affiliation: "UNINOVAFAPI, Ciência da Computação"
+  - given-names: "João Guilherme"
+    family-names: "Magalhães"
+    affiliation: "UNINOVAFAPI, Ciência da Computação"
+  - given-names: "Izaque"
+    family-names: "Alves"
+    affiliation: "UNINOVAFAPI, Ciência da Computação"
+  - given-names: "Melchisedek"
+    family-names: "Lima"
+    affiliation: "UNINOVAFAPI, Ciência da Computação"
+  - given-names: "Thalys"
+    family-names: "Henrique"
+    affiliation: "UNINOVAFAPI, Ciência da Computação"
+keywords:
+  - dermatoscopia
+  - melanoma
+  - DermaMNIST
+  - HAM10000
+  - visao-computacional
+  - desbalanceamento-de-classes
+  - ResNet-18
+  - LightGBM
